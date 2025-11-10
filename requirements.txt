@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+boto3
+python-dotenv
+pydantic
+pydantic-settings
+numpy
+requests
+
+# Testing dependencies
+pytest
+pytest-cov
+pytest-mock
+httpx

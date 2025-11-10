@@ -1,0 +1,113 @@
+### Admin: Create vector bucket
+POST http://localhost:8000/api/admin/vector-bucket
+Content-Type: application/json
+X-Admin-Token: {{ADMIN_TOKEN}}
+
+{
+  "bucket_name": "wbm-prod-vectors"
+}
+
+### Admin: Create index for faces (512-dim cosine)
+POST http://localhost:8000/api/admin/vector-index
+Content-Type: application/json
+X-Admin-Token: {{ADMIN_TOKEN}}
+
+{
+  "bucket_name": "wbm-prod-vectors",
+  "index_name": "faces_512_cosine",
+  "dimension": 512,
+  "distance_metric": "cosine"
+}
+
+### Admin: Create index for clothes (1024-dim cosine)
+POST http://localhost:8000/api/admin/vector-index
+Content-Type: application/json
+X-Admin-Token: {{ADMIN_TOKEN}}
+
+{
+  "bucket_name": "wbm-prod-vectors",
+  "index_name": "clothes_1024_cosine",
+  "dimension": 1024,
+  "distance_metric": "cosine"
+}
+
+### Insert vector (uses default bucket/index from env)
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "insert",
+  "id": "asset_123",
+  "vector": [0.01, 0.02, 0.03, 0.04],
+  "metadata": {
+    "shoot_id": "CT_001",
+    "type": "image",
+    "model_id": "M123"
+  }
+}
+
+### Insert vector into a specific index
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "insert",
+  "vector_bucket_name": "wbm-prod-vectors",
+  "index_name": "faces_512_cosine",
+  "id": "face_001",
+  "vector": [0.01, 0.02, 0.03, 0.04],
+  "metadata": {
+    "person_id": "P001",
+    "source": "shoot_2024_01"
+  }
+}
+
+### Query vectors (top 5, default bucket/index)
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "query",
+  "vector": [0.01, 0.02, 0.03, 0.04],
+  "top_k": 5,
+  "return_metadata": true,
+  "return_distance": true
+}
+
+### Query vectors with metadata filter and specific index
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "query",
+  "vector_bucket_name": "wbm-prod-vectors",
+  "index_name": "clothes_1024_cosine",
+  "vector": [0.01, 0.02, 0.03, 0.04],
+  "top_k": 10,
+  "filter": {
+    "type": "image",
+    "season": "summer"
+  },
+  "return_metadata": true,
+  "return_distance": true
+}
+
+### Delete single vector by id (default bucket/index)
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "delete",
+  "id": "asset_123"
+}
+
+### Delete multiple vectors by ids (specific index)
+POST http://localhost:8000/api/vectors
+Content-Type: application/json
+
+{
+  "operation": "delete",
+  "vector_bucket_name": "wbm-prod-vectors",
+  "index_name": "faces_512_cosine",
+  "delete_ids": ["face_001", "face_002", "face_003"]
+}
